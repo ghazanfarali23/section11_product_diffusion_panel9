@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel 9 - Product Diffusion Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3"></script>
+  <style>
+    :root {
+      --bg1: #f3efe5;
+      --bg2: #dceaf6;
+      --ink: #13283d;
+      --muted: #5a7188;
+      --panel: #e9f2fa;
+      --line: #bad0e1;
+      --teal: #0f8b83;
+      --blue: #1f65ac;
+      --amber: #d28c24;
+      --green: #2f8f4f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Manrope, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 560px at 88% -10%, #c6dff1 0%, transparent 56%),
+        linear-gradient(155deg, var(--bg1) 0%, var(--bg2) 100%);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 20px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #1d5175 0%, #0f8b83 100%);
+      color: #f6fbff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 26px rgba(16, 37, 58, 0.22);
+      display: grid;
+      gap: 8px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3.6vw, 1.7rem);
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(246, 251, 255, 0.94);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 6px 14px rgba(16, 37, 58, 0.08);
+    }
+
+    .label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 10px 0 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; color: var(--ink); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f1f7fd;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .kpis {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f1f7fd;
+      padding: 10px;
+    }
+
+    .kpi .k {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .kpi .v {
+      margin-top: 4px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .insight {
+      margin-top: 12px;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      border-left: 4px solid var(--green);
+      background: #d7efdd;
+    }
+
+    .chart-box { height: 420px; }
+
+    .foot {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .chart-box { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Panel 9: Product Diffusion and Market Strategy</h1>
+      <p>Simulate customer adoption using marketing spend, network effects, and market type (B2B/B2C).</p>
+    </section>
+
+    <section class="grid">
+      <aside class="card">
+        <div class="label"><span>Market Type</span><span class="mono" id="marketValue">B2C</span></div>
+        <select id="marketType">
+          <option value="B2C" selected>B2C</option>
+          <option value="B2B">B2B</option>
+        </select>
+
+        <div class="label"><span>Marketing Spend (%)</span><span class="mono" id="marketingValue">50%</span></div>
+        <input id="marketing" type="range" min="0" max="100" value="50" step="1" />
+
+        <div class="label"><span>Network Effect (0-1)</span><span class="mono" id="networkValue">0.60</span></div>
+        <input id="network" type="range" min="0" max="1" value="0.6" step="0.01" />
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k">Adoption @ 12 mo</div>
+            <div class="v" id="a12">0%</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Adoption @ 18 mo</div>
+            <div class="v" id="a18">0%</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Adoption @ 24 mo</div>
+            <div class="v" id="a24">0%</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Peak Monthly Gain</div>
+            <div class="v" id="gain">0 pp</div>
+          </div>
+        </div>
+
+        <div class="insight" id="insightBox">Model insight appears here.</div>
+      </aside>
+
+      <main class="card">
+        <div class="chart-box">
+          <canvas id="curveChart"></canvas>
+        </div>
+      </main>
+    </section>
+
+    <div class="foot">Cloud Management Capstone · Week 13 · Section 11 / Panel 9</div>
+  </div>
+
+  <script>
+    const marketType = document.getElementById('marketType');
+    const marketing = document.getElementById('marketing');
+    const network = document.getElementById('network');
+
+    const marketValue = document.getElementById('marketValue');
+    const marketingValue = document.getElementById('marketingValue');
+    const networkValue = document.getElementById('networkValue');
+
+    const a12 = document.getElementById('a12');
+    const a18 = document.getElementById('a18');
+    const a24 = document.getElementById('a24');
+    const gain = document.getElementById('gain');
+    const insightBox = document.getElementById('insightBox');
+
+    const months = Array.from({ length: 25 }, (_, i) => i);
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function adoptionCurve(type, marketingPct, netEff) {
+      const isB2C = type === 'B2C';
+
+      // Saturation limit: strongly influenced by marketing and network effects.
+      const L = clamp(44 + 0.34 * marketingPct + 30 * netEff + (isB2C ? 6 : -4), 28, 95);
+
+      // Growth steepness: B2C and stronger network effects accelerate diffusion.
+      const k = 0.10 + marketingPct / 500 + netEff * 0.35 + (isB2C ? 0.03 : -0.01);
+
+      // Midpoint timing: higher marketing/network shifts adoption earlier.
+      const t0 = 12 - marketingPct / 25 - netEff * 3 + (isB2C ? -1 : 1);
+
+      const curve = months.map(t => L / (1 + Math.exp(-k * (t - t0))));
+      return { curve, L, k, t0 };
+    }
+
+    const ctx = document.getElementById('curveChart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: 'Adoption Curve (%)',
+            data: [],
+            borderColor: '#1f65ac',
+            backgroundColor: 'rgba(31, 101, 172, 0.16)',
+            fill: true,
+            borderWidth: 3,
+            tension: 0.32,
+            pointRadius: 0,
+          },
+          {
+            label: '70% Reference',
+            data: months.map(() => 70),
+            borderColor: '#2f8f4f',
+            borderDash: [6, 6],
+            borderWidth: 2,
+            pointRadius: 0,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: '#13283d',
+              font: { weight: 700 }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)}%`
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Months', color: '#13283d', font: { weight: 700 } },
+            ticks: { color: '#13283d' },
+            grid: { color: '#c8ddee' }
+          },
+          y: {
+            min: 0,
+            max: 100,
+            title: { display: true, text: 'Customer Adoption (%)', color: '#13283d', font: { weight: 700 } },
+            ticks: { color: '#13283d', callback: (v) => `${v}%` },
+            grid: { color: '#c8ddee' }
+          }
+        }
+      }
+    });
+
+    function update() {
+      const type = marketType.value;
+      const m = Number(marketing.value);
+      const n = Number(network.value);
+
+      const { curve } = adoptionCurve(type, m, n);
+
+      chart.data.datasets[0].data = curve;
+      chart.data.datasets[0].borderColor = type === 'B2C' ? '#1f65ac' : '#0f8b83';
+      chart.data.datasets[0].backgroundColor = type === 'B2C' ? 'rgba(31, 101, 172, 0.16)' : 'rgba(15, 139, 131, 0.16)';
+      chart.update();
+
+      marketValue.textContent = type;
+      marketingValue.textContent = `${m}%`;
+      networkValue.textContent = n.toFixed(2);
+
+      const monthlyGain = curve.slice(1).map((v, i) => v - curve[i]);
+      const peakGain = Math.max(...monthlyGain);
+
+      a12.textContent = `${curve[12].toFixed(1)}%`;
+      a18.textContent = `${curve[18].toFixed(1)}%`;
+      a24.textContent = `${curve[24].toFixed(1)}%`;
+      gain.textContent = `${peakGain.toFixed(2)} pp`;
+
+      const networkMsg = n > 0.6 ? 'strong network effects' : 'modest network effects';
+      const marketMsg = type === 'B2C' ? 'consumer market diffusion is faster' : 'enterprise market diffusion is slower but steadier';
+      insightBox.textContent = `${marketMsg}; with ${networkMsg}, adoption reaches ${curve[18].toFixed(1)}% by month 18.`;
+
+      if (curve[18] >= 70 && type === 'B2C' && n > 0.6) {
+        insightBox.textContent = `B2C with network effect ${n.toFixed(2)} crosses 70% by month 18 (${curve[18].toFixed(1)}%), matching the expected Section 11 behavior.`;
+      }
+    }
+
+    [marketType, marketing, network].forEach(el => el.addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>
